@@ -7,5 +7,6 @@ public class Launcher {
         int ciao;
         int ciao2;
         Application.launch(HelloApplication.class, args);
+        String a = "t";
     }
 }
