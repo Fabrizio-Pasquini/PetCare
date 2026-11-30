@@ -6,6 +6,5 @@ public class Launcher {
     public static void main(String[] args) {
         int ciao;
         Application.launch(HelloApplication.class, args);
-        String a = "t";
     }
 }
