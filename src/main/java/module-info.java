@@ -3,6 +3,6 @@ module com.example.petcare {
     requires javafx.fxml;
 
 
-    opens com.example.petcare to javafx.fxml;
-    exports com.example.petcare;
+    exports it.uniroma2.petcare;
+    opens it.uniroma2.petcare to javafx.fxml;
 }

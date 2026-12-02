@@ -1,4 +1,4 @@
-package com.example.petcare;
+package it.uniroma2.petcare;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
