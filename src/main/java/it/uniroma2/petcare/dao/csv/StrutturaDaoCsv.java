@@ -161,6 +161,10 @@ public class StrutturaDaoCsv extends AbstractCsvDao implements StrutturaDAO {
     }
 
     private Struttura mappaRigaInStruttura(String[] riga) throws DAOException {
+        // controllo garantisce che esistano tutte le colonne precedenti, ma non garantisce che siano valide (es. numeri negativi o stringhe vuote)
+        if (riga == null || riga.length <= COL_TIPI_ANIMALI) {
+            throw new DAOException("Riga CSV incompleta per la struttura.");
+        }
         try {
             return new Struttura.Builder()
                     .id(Integer.parseInt(riga[COL_ID]))

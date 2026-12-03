@@ -61,7 +61,8 @@ public abstract class AbstractCsvDao {
         }
         try (BufferedReader reader = new BufferedReader(
                 new InputStreamReader(new FileInputStream(csvFile), StandardCharsets.UTF_8))) {
-            if (reader.readLine() == null) { // Salta la riga di intestazione (header)
+            String headerLine = reader.readLine();
+            if (headerLine == null) {
                 return righe;
             }
             String linea;
