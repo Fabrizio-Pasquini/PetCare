@@ -1,6 +1,7 @@
 package it.uniroma2.petcare.model;
 
 import it.uniroma2.petcare.enums.StatoPrenotazione;
+import it.uniroma2.petcare.enums.TipoServizio;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -13,17 +14,21 @@ public class Prenotazione {
     private final String proprietarioEmail;
     private final int animaleId;
     private final int strutturaId;
+    private final TipoServizio servizio;
     private final LocalDate dataInizio;
     private final LocalDate dataFine;
 
     private StatoPrenotazione stato;
     private String motivoRifiuto;
-    private final List<String> diarioAttivita;
+    private final List<AttivitaDiario> diarioAttivita;
 
     public Prenotazione(int id, String proprietarioEmail, int animaleId, int strutturaId,
-                        LocalDate dataInizio, LocalDate dataFine) {
+                        TipoServizio servizio, LocalDate dataInizio, LocalDate dataFine) {
         if (proprietarioEmail == null || proprietarioEmail.trim().isEmpty()) {
             throw new IllegalArgumentException("L'email del proprietario non può essere vuota.");
+        }
+        if (servizio == null) {
+            throw new IllegalArgumentException("Il servizio scelto non può essere null.");
         }
         if (dataInizio == null || dataFine == null || dataFine.isBefore(dataInizio)) {
             throw new IllegalArgumentException("Intervallo di date non valido.");
@@ -33,6 +38,7 @@ public class Prenotazione {
         this.proprietarioEmail = proprietarioEmail.trim().toLowerCase();
         this.animaleId = animaleId;
         this.strutturaId = strutturaId;
+        this.servizio = servizio;
         this.dataInizio = dataInizio;
         this.dataFine = dataFine;
         this.stato = StatoPrenotazione.IN_ATTESA;
@@ -58,17 +64,24 @@ public class Prenotazione {
         this.motivoRifiuto = motivo.trim();
     }
 
-    public void aggiungiAttivitaDiario(String attivita) {
+    public void aggiungiAttivitaDiario(AttivitaDiario attivita) {
         if (!isDiarioAbilitato()) {
             throw new IllegalStateException("Il diario è attivo solo per prenotazioni confermate.");
         }
-        if (attivita == null || attivita.trim().isEmpty()) {
-            throw new IllegalArgumentException("L'attività del diario non può essere vuota.");
+        if (attivita == null) {
+            throw new IllegalArgumentException("L'attività del diario non può essere null.");
         }
-        this.diarioAttivita.add(attivita.trim());
+        this.diarioAttivita.add(attivita);
     }
 
-    public void ripristinaStato(StatoPrenotazione stato, String motivoRifiuto, List<String> diario) {
+    public boolean rimuoviAttivitaDiario(int attivitaId) {
+        if (!isDiarioAbilitato()) {
+            throw new IllegalStateException("Il diario è attivo solo per prenotazioni confermate.");
+        }
+        return this.diarioAttivita.removeIf(a -> a.getId() == attivitaId);
+    }
+
+    public void ripristinaStato(StatoPrenotazione stato, String motivoRifiuto, List<AttivitaDiario> diario) {
         if (stato != null) {
             this.stato = stato;
         }
@@ -103,6 +116,10 @@ public class Prenotazione {
         return strutturaId;
     }
 
+    public TipoServizio getServizio() {
+        return servizio;
+    }
+
     public LocalDate getDataInizio() {
         return dataInizio;
     }
@@ -119,7 +136,7 @@ public class Prenotazione {
         return motivoRifiuto;
     }
 
-    public List<String> getDiarioAttivita() {
+    public List<AttivitaDiario> getDiarioAttivita() {
         return Collections.unmodifiableList(diarioAttivita);
     }
 

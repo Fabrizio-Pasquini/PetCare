@@ -5,4 +5,5 @@ module com.example.petcare {
 
     exports it.uniroma2.petcare;
     opens it.uniroma2.petcare to javafx.fxml;
+    requires java.logging;
 }

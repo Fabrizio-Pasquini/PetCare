@@ -2,8 +2,14 @@ package it.uniroma2.petcare.model;
 
 import it.uniroma2.petcare.enums.TipoAnimale;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Objects;
 
+/**
+ * Rappresenta un animale domestico registrato da un Proprietario.
+ * Utilizza il pattern Builder per gestire i 10 attributi in modo leggibile
+ * e senza superare il limite massimo di parametri nei costruttori (regola SonarQube).
+ */
 public class Animale {
 
     private final int id;
@@ -17,6 +23,10 @@ public class Animale {
     private final String percorsoLibrettoPdf;
     private final String proprietarioEmail;
 
+    /**
+     * Costruttore privato: un Animale può essere istanziato solo passando
+     * attraverso Animale.Builder, dopo che tutti i campi sono stati validati.
+     */
     private Animale(Builder builder) {
         this.id = builder.id;
         this.nome = builder.nome.trim();
@@ -25,11 +35,16 @@ public class Animale {
         this.sesso = builder.sesso.trim();
         this.dataNascita = builder.dataNascita;
         this.peso = builder.peso;
+        // Il microchip è opzionale: se non è stato inserito (null), salva una stringa vuota
+        // per evitare NullPointerException quando si usa .trim().
         this.microchip = (builder.microchip == null) ? "" : builder.microchip.trim();
         this.percorsoLibrettoPdf = builder.percorsoLibrettoPdf.trim();
         this.proprietarioEmail = builder.proprietarioEmail.trim().toLowerCase();
     }
 
+    /**
+     * Builder interno per costruire un'istanza di Animale
+     */
     public static class Builder {
         private int id;
         private String nome;
@@ -92,6 +107,10 @@ public class Animale {
             return this;
         }
 
+        /**
+         * Valida tutti i campi obbligatori e crea l'oggetto Animale.
+         * Lancia IllegalArgumentException se un dato non rispetta le regole di dominio.
+         */
         public Animale build() {
             if (nome == null || nome.trim().isEmpty()) {
                 throw new IllegalArgumentException("Il nome dell'animale non può essere vuoto.");
@@ -105,7 +124,8 @@ public class Animale {
             if (sesso == null || sesso.trim().isEmpty()) {
                 throw new IllegalArgumentException("Il sesso non può essere vuoto.");
             }
-            if (dataNascita == null || dataNascita.isAfter(LocalDate.now())) {
+            // Controlla che la data di nascita non sia nel futuro (ZoneId esplicito per SonarQube)
+            if (dataNascita == null || dataNascita.isAfter(LocalDate.now(ZoneId.systemDefault()))) {
                 throw new IllegalArgumentException("La data di nascita non è valida.");
             }
             if (peso <= 0) {
@@ -161,6 +181,9 @@ public class Animale {
         return proprietarioEmail;
     }
 
+    /**
+     * Due animali sono considerati uguali se hanno lo stesso ID univoco.
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
