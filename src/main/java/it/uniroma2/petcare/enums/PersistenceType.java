@@ -10,5 +10,5 @@ public enum PersistenceType {
 
 
     /** Tipo di persistenza: in memoria. */
-    IN_MEMORY
+    MEMORY
 }

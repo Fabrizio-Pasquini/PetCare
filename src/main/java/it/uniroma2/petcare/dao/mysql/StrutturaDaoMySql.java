@@ -30,7 +30,7 @@ import java.util.Set;
  * 1. Fase 1: legge i dati base dalla tabella strutture, li copia in memoria e chiude subito il ResultSet.
  * 2. Fase 2: per ogni struttura letta interroga le due tabelle ponte e costruisce l'oggetto Struttura completo.
  */
-public class StrutturaDaoMysql extends AbstractMySqlDao implements StrutturaDAO {
+public class StrutturaDaoMySql extends AbstractMySqlDao implements StrutturaDAO {
 
     // Parte iniziale comune delle query SELECT sulla tabella strutture (evita SELECT * e duplicazioni)
     private static final String SELECT_BASE_STRUTTURE =
