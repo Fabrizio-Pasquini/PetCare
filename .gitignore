@@ -37,3 +37,7 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+###MysQL database properties file###
+src/main/resources/db.properties
+data/

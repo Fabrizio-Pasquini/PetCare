@@ -154,6 +154,7 @@ public class AnimaleDaoCsv extends AbstractCsvDao implements AnimaleDAO {
         };
     }
 
+    // Mappa una riga del CSV in un oggetto Animale, gestendo eventuali eccezioni di parsing
     private Animale mappaRigaInAnimale(String[] riga) throws DAOException {
         try {
             return new Animale.Builder()
