@@ -10,12 +10,8 @@ public enum StatoPrenotazione {
 
 
     /** Stato della prenotazione: rifiutata dal gestore. */
-    RIFIUTATA("Rifiutata"),
-
-
-    /** Stato della prenotazione: annullata. */
-    ANNULLATA("Annullata");
-
+    RIFIUTATA("Rifiutata");
+;
 
     private final String etichetta;
 
