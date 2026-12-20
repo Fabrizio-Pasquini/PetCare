@@ -78,7 +78,13 @@ public class Prenotazione {
         if (!isDiarioAbilitato()) {
             throw new IllegalStateException("Il diario è attivo solo per prenotazioni confermate.");
         }
-        return this.diarioAttivita.removeIf(a -> a.getId() == attivitaId);
+        for (int i = 0; i < this.diarioAttivita.size(); i++) {
+            if (this.diarioAttivita.get(i).getId() == attivitaId) {
+                this.diarioAttivita.remove(i);
+                return true;
+            }
+        }
+        return false;
     }
 
     public void ripristinaStato(StatoPrenotazione stato, String motivoRifiuto, List<AttivitaDiario> diario) {

@@ -37,3 +37,7 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Local configuration and CSV data ###
+src/main/resources/db.properties
+data/
