@@ -4,9 +4,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Objects;
 
-/**
- * Rappresenta una notifica testuale destinata a un utente (Proprietario o Gestore).
- */
+// Rappresenta una notifica testuale destinata a un utente (Proprietario o Gestore)
 public class Notifica {
 
     private final int id;
@@ -15,21 +13,16 @@ public class Notifica {
     private final LocalDateTime dataOra;
     private boolean letta;
 
-    /**
-     * Costruttore corto (3 parametri): usato dai Controller quando si crea una NUOVA notifica.
-     * Imposta automaticamente la data/ora attuale e lo stato "letta" su false,
-     * delegando l'inizializzazione al costruttore completo tramite this(...).
-     */
+    // Usato dai Controller per creare una nuova notifica (imposta data/ora corrente e letta = false)
     public Notifica(int id, String destinatarioEmail, String messaggio) {
         this(id, destinatarioEmail, messaggio, LocalDateTime.now(ZoneId.systemDefault()), false);
     }
 
-    /**
-     * Costruttore completo (5 parametri): usato dai DAO quando si ricarica
-     * una notifica già esistente dal database o dal file CSV, mantenendo
-     * la sua data originale e lo stato di lettura salvato.
-     */
+    // Usato dai DAO per ricostruire una notifica dalla persistenza mantenendo data originale e stato di lettura
     public Notifica(int id, String destinatarioEmail, String messaggio, LocalDateTime dataOra, boolean letta) {
+        if (id < 0) {
+            throw new IllegalArgumentException("L'ID della notifica non può essere negativo.");
+        }
         if (destinatarioEmail == null || destinatarioEmail.trim().isEmpty()) {
             throw new IllegalArgumentException("L'email del destinatario non può essere vuota.");
         }
@@ -47,9 +40,7 @@ public class Notifica {
         this.letta = letta;
     }
 
-    /**
-     * Chiamato quando l'utente apre la schermata della campanella per segnare l'avviso come letto.
-     */
+    // Segna l'avviso come letto quando l'utente apre la schermata della campanella
     public void segnaComeLetta() {
         this.letta = true;
     }
@@ -74,16 +65,17 @@ public class Notifica {
         return letta;
     }
 
+    // Due notifiche persistite (id > 0) sono uguali se hanno lo stesso ID; istanze nuove (id == 0) solo per identità
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Notifica notifica = (Notifica) o;
-        return id == notifica.id;
+        return id > 0 && id == notifica.id;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return (id > 0) ? Objects.hash(id) : System.identityHashCode(this);
     }
 }

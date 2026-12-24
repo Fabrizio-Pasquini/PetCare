@@ -5,11 +5,8 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Objects;
 
-/**
- * Rappresenta un animale domestico registrato da un Proprietario.
- * Utilizza il pattern Builder per gestire i 10 attributi in modo leggibile
- * e senza superare il limite massimo di parametri nei costruttori (regola SonarQube).
- */
+// Rappresenta un animale domestico registrato da un proprietario.
+// Usa il pattern Builder per gestire i 10 attributi in modo leggibile senza superare il limite di parametri di SonarQube.
 public class Animale {
 
     private final int id;
@@ -23,10 +20,7 @@ public class Animale {
     private final String percorsoLibrettoPdf;
     private final String proprietarioEmail;
 
-    /**
-     * Costruttore privato: un Animale può essere istanziato solo passando
-     * attraverso Animale.Builder, dopo che tutti i campi sono stati validati.
-     */
+    // Costruttore privato: un Animale si crea solo tramite Builder dopo la validazione dei campi
     private Animale(Builder builder) {
         this.id = builder.id;
         this.nome = builder.nome.trim();
@@ -35,16 +29,13 @@ public class Animale {
         this.sesso = builder.sesso.trim();
         this.dataNascita = builder.dataNascita;
         this.peso = builder.peso;
-        // Il microchip è opzionale: se non è stato inserito (null), salva una stringa vuota
-        // per evitare NullPointerException quando si usa .trim().
+        // Microchip e libretto sono facoltativi sul profilo (il libretto diventa obbligatorio solo in prenotazione)
         this.microchip = (builder.microchip == null) ? "" : builder.microchip.trim();
-        this.percorsoLibrettoPdf = builder.percorsoLibrettoPdf.trim();
+        this.percorsoLibrettoPdf = (builder.percorsoLibrettoPdf == null) ? "" : builder.percorsoLibrettoPdf.trim();
         this.proprietarioEmail = builder.proprietarioEmail.trim().toLowerCase();
     }
 
-    /**
-     * Builder interno per costruire un'istanza di Animale
-     */
+    // Builder interno per costruire e validare un'istanza di Animale
     public static class Builder {
         private int id;
         private String nome;
@@ -107,38 +98,41 @@ public class Animale {
             return this;
         }
 
-        /**
-         * Valida tutti i campi obbligatori e crea l'oggetto Animale.
-         * Lancia IllegalArgumentException se un dato non rispetta le regole di dominio.
-         */
+        // Controlla i campi obbligatori e, se il libretto è stato fornito, verifica che sia un file .pdf
         public Animale build() {
-            if (nome == null || nome.trim().isEmpty()) {
-                throw new IllegalArgumentException("Il nome dell'animale non può essere vuoto.");
+            if (id < 0) {
+                throw new IllegalArgumentException("L'ID dell'animale non può essere negativo.");
             }
+            validaTestoObbligatorio(nome, "Il nome dell'animale non può essere vuoto.");
             if (tipoAnimale == null) {
                 throw new IllegalArgumentException("Il tipo di animale non può essere null.");
             }
-            if (razza == null || razza.trim().isEmpty()) {
-                throw new IllegalArgumentException("La razza non può essere vuota.");
-            }
-            if (sesso == null || sesso.trim().isEmpty()) {
-                throw new IllegalArgumentException("Il sesso non può essere vuoto.");
-            }
-            // Controlla che la data di nascita non sia nel futuro (ZoneId esplicito per SonarQube)
+            validaTestoObbligatorio(razza, "La razza non può essere vuota.");
+            validaTestoObbligatorio(sesso, "Il sesso non può essere vuoto.");
             if (dataNascita == null || dataNascita.isAfter(LocalDate.now(ZoneId.systemDefault()))) {
                 throw new IllegalArgumentException("La data di nascita non è valida.");
             }
             if (peso <= 0) {
                 throw new IllegalArgumentException("Il peso deve essere maggiore di zero.");
             }
-            if (percorsoLibrettoPdf == null || !percorsoLibrettoPdf.trim().toLowerCase().endsWith(".pdf")) {
+            if (percorsoLibrettoPdf != null && !percorsoLibrettoPdf.trim().isEmpty()
+                    && !percorsoLibrettoPdf.trim().toLowerCase().endsWith(".pdf")) {
                 throw new IllegalArgumentException("Il libretto sanitario deve essere un file PDF valido (.pdf).");
             }
-            if (proprietarioEmail == null || proprietarioEmail.trim().isEmpty()) {
-                throw new IllegalArgumentException("L'email del proprietario non può essere vuota.");
-            }
+            validaTestoObbligatorio(proprietarioEmail, "L'email del proprietario non può essere vuota.");
             return new Animale(this);
         }
+
+        private static void validaTestoObbligatorio(String valore, String messaggio) {
+            if (valore == null || valore.trim().isEmpty()) {
+                throw new IllegalArgumentException(messaggio);
+            }
+        }
+    }
+
+    // Restituisce true se sul profilo dell'animale è presente un libretto sanitario PDF
+    public boolean hasLibrettoSanitario() {
+        return !percorsoLibrettoPdf.isEmpty();
     }
 
     public int getId() {
@@ -181,19 +175,17 @@ public class Animale {
         return proprietarioEmail;
     }
 
-    /**
-     * Due animali sono considerati uguali se hanno lo stesso ID univoco.
-     */
+    // Due animali persistiti (id > 0) sono uguali se hanno lo stesso ID; istanze nuove (id == 0) solo per identità
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Animale animale = (Animale) o;
-        return id == animale.id;
+        return id > 0 && id == animale.id;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return (id > 0) ? Objects.hash(id) : System.identityHashCode(this);
     }
 }

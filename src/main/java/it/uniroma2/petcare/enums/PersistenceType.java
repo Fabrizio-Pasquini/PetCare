@@ -1,14 +1,8 @@
 package it.uniroma2.petcare.enums;
 
+// Modalità di persistenza supportate dall'applicazione (scelte all'avvio dal Launcher)
 public enum PersistenceType {
-    /** Tipo di persistenza: MySQL. */
     MYSQL,
-
-
-    /** Tipo di persistenza: CSV. */
     CSV,
-
-
-    /** Tipo di persistenza: in memoria. */
     MEMORY
 }

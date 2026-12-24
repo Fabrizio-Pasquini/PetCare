@@ -6,7 +6,6 @@ USE petcare;
 
 -- Pulizia in ordine inverso rispetto alle Foreign Key
 DROP TABLE IF EXISTS notifiche;
-DROP TABLE IF EXISTS attivita_diario;
 DROP TABLE IF EXISTS prenotazioni;
 DROP TABLE IF EXISTS struttura_animali;
 DROP TABLE IF EXISTS struttura_servizi;
@@ -75,7 +74,7 @@ CREATE TABLE struttura_animali (
 );
 
 -- ==========================================
--- 4. TABELLA PRENOTAZIONI E DIARIO
+-- 4. TABELLA PRENOTAZIONI
 -- ==========================================
 CREATE TABLE prenotazioni (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -90,16 +89,6 @@ CREATE TABLE prenotazioni (
     FOREIGN KEY (proprietario_email) REFERENCES utenti(email) ON DELETE CASCADE,
     FOREIGN KEY (animale_id) REFERENCES animali(id) ON DELETE CASCADE,
     FOREIGN KEY (struttura_id) REFERENCES strutture(id) ON DELETE CASCADE
-);
-
-CREATE TABLE attivita_diario (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    prenotazione_id INT NOT NULL,
-    data DATE NOT NULL,
-    ora TIME NOT NULL,
-    titolo VARCHAR(150) NOT NULL,
-    descrizione TEXT,
-    FOREIGN KEY (prenotazione_id) REFERENCES prenotazioni(id) ON DELETE CASCADE
 );
 
 -- ==========================================

@@ -3,11 +3,9 @@ package it.uniroma2.petcare.model;
 import it.uniroma2.petcare.enums.StatoPrenotazione;
 import it.uniroma2.petcare.enums.TipoServizio;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 import java.util.Objects;
 
+// Rappresenta una prenotazione effettuata da un proprietario per un proprio animale presso una struttura
 public class Prenotazione {
 
     private final int id;
@@ -20,12 +18,20 @@ public class Prenotazione {
 
     private StatoPrenotazione stato;
     private String motivoRifiuto;
-    private final List<AttivitaDiario> diarioAttivita;
 
     public Prenotazione(int id, String proprietarioEmail, int animaleId, int strutturaId,
                         TipoServizio servizio, LocalDate dataInizio, LocalDate dataFine) {
+        if (id < 0) {
+            throw new IllegalArgumentException("L'ID della prenotazione non può essere negativo.");
+        }
         if (proprietarioEmail == null || proprietarioEmail.trim().isEmpty()) {
             throw new IllegalArgumentException("L'email del proprietario non può essere vuota.");
+        }
+        if (animaleId <= 0) {
+            throw new IllegalArgumentException("L'ID dell'animale deve essere positivo.");
+        }
+        if (strutturaId <= 0) {
+            throw new IllegalArgumentException("L'ID della struttura deve essere positivo.");
         }
         if (servizio == null) {
             throw new IllegalArgumentException("Il servizio scelto non può essere null.");
@@ -43,9 +49,9 @@ public class Prenotazione {
         this.dataFine = dataFine;
         this.stato = StatoPrenotazione.IN_ATTESA;
         this.motivoRifiuto = null;
-        this.diarioAttivita = new ArrayList<>();
     }
 
+    // Conferma la prenotazione (da IN_ATTESA a CONFERMATA), abilitando il diario
     public void conferma() {
         if (this.stato != StatoPrenotazione.IN_ATTESA) {
             throw new IllegalStateException("Solo una prenotazione in attesa può essere confermata.");
@@ -53,6 +59,7 @@ public class Prenotazione {
         this.stato = StatoPrenotazione.CONFERMATA;
     }
 
+    // Rifiuta la prenotazione salvando il motivo (il diario resta disabilitato)
     public void rifiuta(String motivo) {
         if (this.stato != StatoPrenotazione.IN_ATTESA) {
             throw new IllegalStateException("Solo una prenotazione in attesa può essere rifiutata.");
@@ -64,46 +71,38 @@ public class Prenotazione {
         this.motivoRifiuto = motivo.trim();
     }
 
-    public void aggiungiAttivitaDiario(AttivitaDiario attivita) {
-        if (!isDiarioAbilitato()) {
-            throw new IllegalStateException("Il diario è attivo solo per prenotazioni confermate.");
+    // Usato dai DAO per ricostruire stato e motivo di rifiuto rispettando sempre le invarianti di dominio
+    public void ripristinaStato(StatoPrenotazione stato, String motivoRifiuto) {
+        if (stato == null) {
+            throw new IllegalArgumentException("Lo stato della prenotazione non può essere null.");
         }
-        if (attivita == null) {
-            throw new IllegalArgumentException("L'attività del diario non può essere null.");
+        boolean motivoPresente = motivoRifiuto != null && !motivoRifiuto.trim().isEmpty();
+        if (stato == StatoPrenotazione.RIFIUTATA && !motivoPresente) {
+            throw new IllegalArgumentException("Una prenotazione rifiutata deve avere un motivo di rifiuto.");
         }
-        this.diarioAttivita.add(attivita);
+        if (stato != StatoPrenotazione.RIFIUTATA && motivoPresente) {
+            throw new IllegalArgumentException("Solo una prenotazione rifiutata può avere un motivo di rifiuto.");
+        }
+        this.stato = stato;
+        this.motivoRifiuto = motivoPresente ? motivoRifiuto.trim() : null;
     }
 
-    public boolean rimuoviAttivitaDiario(int attivitaId) {
-        if (!isDiarioAbilitato()) {
-            throw new IllegalStateException("Il diario è attivo solo per prenotazioni confermate.");
-        }
-        for (int i = 0; i < this.diarioAttivita.size(); i++) {
-            if (this.diarioAttivita.get(i).getId() == attivitaId) {
-                this.diarioAttivita.remove(i);
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public void ripristinaStato(StatoPrenotazione stato, String motivoRifiuto, List<AttivitaDiario> diario) {
-        if (stato != null) {
-            this.stato = stato;
-        }
-        this.motivoRifiuto = motivoRifiuto;
-        this.diarioAttivita.clear();
-        if (diario != null) {
-            this.diarioAttivita.addAll(diario);
-        }
-    }
-
+    // Una prenotazione occupa un posto se è ancora in attesa oppure già confermata
     public boolean isAttiva() {
         return this.stato == StatoPrenotazione.IN_ATTESA || this.stato == StatoPrenotazione.CONFERMATA;
     }
 
+    // Il diario risulta abilitato solo quando il gestore ha confermato la prenotazione
     public boolean isDiarioAbilitato() {
         return this.stato == StatoPrenotazione.CONFERMATA;
+    }
+
+    // Verifica se il periodo della prenotazione si sovrappone almeno in un giorno a quello indicato
+    public boolean siSovrapponeA(LocalDate inizio, LocalDate fine) {
+        if (inizio == null || fine == null || fine.isBefore(inizio)) {
+            throw new IllegalArgumentException("Intervallo di date non valido.");
+        }
+        return !this.dataFine.isBefore(inizio) && !this.dataInizio.isAfter(fine);
     }
 
     public int getId() {
@@ -142,20 +141,17 @@ public class Prenotazione {
         return motivoRifiuto;
     }
 
-    public List<AttivitaDiario> getDiarioAttivita() {
-        return Collections.unmodifiableList(diarioAttivita);
-    }
-
+    // Due prenotazioni persistite (id > 0) sono uguali se hanno lo stesso ID; istanze nuove (id == 0) solo per identità
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Prenotazione that = (Prenotazione) o;
-        return id == that.id;
+        return id > 0 && id == that.id;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return (id > 0) ? Objects.hash(id) : System.identityHashCode(this);
     }
 }

@@ -2,7 +2,9 @@ package it.uniroma2.petcare.model;
 
 import java.util.Objects;
 
+// Value Object immutabile che rappresenta l'indirizzo di un utente o di una struttura
 public class Indirizzo {
+
     private final String citta;
     private final String via;
 
@@ -25,6 +27,7 @@ public class Indirizzo {
         return via;
     }
 
+    // Formatta l'indirizzo come "Via, Città" per la stampa e per il calcolo distanze
     public String getIndirizzoCompleto() {
         return via + ", " + citta;
     }

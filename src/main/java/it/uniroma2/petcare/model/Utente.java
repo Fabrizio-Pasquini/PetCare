@@ -3,6 +3,7 @@ package it.uniroma2.petcare.model;
 import it.uniroma2.petcare.enums.TipoUtente;
 import java.util.Objects;
 
+// Classe base astratta per gli utenti del sistema (Proprietario e GestoreStruttura)
 public abstract class Utente {
 
     private static final String NAME_REGEX = "^[\\p{L} '\\-]+$";
@@ -16,7 +17,8 @@ public abstract class Utente {
     private final String password;
     private final TipoUtente tipo;
 
-    protected Utente(String nome, String cognome, Indirizzo indirizzo, String telefono, String email, String password, TipoUtente tipo) {
+    protected Utente(String nome, String cognome, Indirizzo indirizzo, String telefono,
+                     String email, String password, TipoUtente tipo) {
         if (nome == null || nome.trim().length() < 2 || !nome.trim().matches(NAME_REGEX)) {
             throw new IllegalArgumentException("Nome non valido.");
         }
@@ -32,8 +34,11 @@ public abstract class Utente {
         if (email == null || !email.trim().matches(EMAIL_REGEX)) {
             throw new IllegalArgumentException("Formato email non valido.");
         }
-        if (password == null || password.trim().length() < 4) {
+        if (password == null || password.isBlank() || password.length() < 4) {
             throw new IllegalArgumentException("La password deve avere almeno 4 caratteri.");
+        }
+        if (tipo == null) {
+            throw new IllegalArgumentException("Il tipo di utente non può essere null.");
         }
 
         this.nome = nome.trim();
@@ -81,8 +86,9 @@ public abstract class Utente {
         return tipo;
     }
 
+    // L'identità di un utente è determinata in modo univoco dalla sua email (final per coerenza nelle sottoclassi)
     @Override
-    public boolean equals(Object o) {
+    public final boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Utente utente = (Utente) o;
@@ -90,7 +96,7 @@ public abstract class Utente {
     }
 
     @Override
-    public int hashCode() {
+    public final int hashCode() {
         return Objects.hash(email);
     }
 }

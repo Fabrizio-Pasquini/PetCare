@@ -2,12 +2,7 @@ package it.uniroma2.petcare.model;
 
 import it.uniroma2.petcare.enums.TipoUtente;
 
-import java.util.Objects;
-
-/*
- * Rappresenta un gestore di strutture (pensioni, cliniche, toelettature).
- * Estende Utente aggiungendo la Partita IVA.
- */
+// Rappresenta un gestore di strutture (pensioni, cliniche, toelettature); estende Utente aggiungendo la Partita IVA
 public class GestoreStruttura extends Utente {
 
     private final String partitaIva;
@@ -24,18 +19,5 @@ public class GestoreStruttura extends Utente {
 
     public String getPartitaIva() {
         return partitaIva;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
-        if (!super.equals(o)) return false;
-        GestoreStruttura that = (GestoreStruttura) o;
-        return Objects.equals(partitaIva, that.partitaIva);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(super.hashCode(), partitaIva);
     }
 }
