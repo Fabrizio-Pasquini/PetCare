@@ -9,6 +9,7 @@ public enum TipoServizio {
 
     private final boolean multiGiorno;
 
+    // Costruttore privato per l'enum, associando a ciascun tipo di servizio se è multi-giorno o meno
     TipoServizio(boolean multiGiorno) {
         this.multiGiorno = multiGiorno;
     }

@@ -108,16 +108,16 @@ CREATE TABLE notifiche (
 -- ==========================================
 
 INSERT INTO utenti (email, password, nome, cognome, telefono, via, citta, partita_iva, tipo) VALUES
-('proprietario1@petcare.it', 'MarioRossi123', 'Mario', 'Rossi', '3331112222', 'Via Roma 10', 'Roma', NULL, 'PROPRIETARIO_ANIMALE'),
-('proprietario2@petcare.it', 'GiuliaBianchi123', 'Giulia', 'Bianchi', '3332223333', 'Via Milano 25', 'Roma', NULL, 'PROPRIETARIO_ANIMALE'),
-('gestore1@petcare.it', 'Gestore123', 'Luca', 'Verdi', '3334445555', 'Via Appia 50', 'Roma', '12345678901', 'GESTORE_STRUTTURA'),
-('gestore2@petcare.it', 'SaraNeri123', 'Sara', 'Neri', '3336667777', 'Via Tuscolana 88', 'Roma', '98765432109', 'GESTORE_STRUTTURA');
+('proprietario1@petcare.it', '5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5', 'Mario', 'Rossi', '3331112222', 'Via Roma 10', 'Roma', NULL, 'PROPRIETARIO_ANIMALE'),
+('proprietario2@petcare.it', '5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5', 'Giulia', 'Bianchi', '3332223333', 'Via Milano 25', 'Roma', NULL, 'PROPRIETARIO_ANIMALE'),
+('gestore1@petcare.it', '5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5', 'Luca', 'Verdi', '3334445555', 'Via Appia 50', 'Roma', '12345678901', 'GESTORE_STRUTTURA'),
+('gestore2@petcare.it', '5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5', 'Sara', 'Neri', '3336667777', 'Via Tuscolana 88', 'Roma', '98765432109', 'GESTORE_STRUTTURA');
 
 INSERT INTO animali (id, nome, tipo_animale, razza, sesso, data_nascita, peso, microchip, percorso_libretto_pdf, proprietario_email) VALUES
 (1, 'Fido', 'CANE', 'Labrador Retriever', 'Maschio', '2021-05-14', 28.5, '380260000123456', 'libretti/fido_libretto.pdf', 'proprietario1@petcare.it'),
 (2, 'Micio', 'GATTO', 'Europeo', 'Maschio', '2022-09-03', 4.2, '', 'libretti/micio_libretto.pdf', 'proprietario1@petcare.it'),
 (3, 'Luna', 'CANE', 'Border Collie', 'Femmina', '2020-11-20', 18.0, '380260000654321', 'libretti/luna_libretto.pdf', 'proprietario2@petcare.it'),
-(4, 'Neve', 'CONIGLIO', 'Ariete Nano', 'Femmina', '2023-03-10', 1.6, NULL, 'libretti/neve_libretto.pdf', 'proprietario2@petcare.it');
+(4, 'Neve', 'CONIGLIO', 'Ariete Nano', 'Femmina', '2023-03-10', 1.6, NULL, NULL, 'proprietario2@petcare.it');
 
 INSERT INTO strutture (id, nome, via, citta, posti_totali, tariffa_giornaliera, gestore_email) VALUES
 (1, 'Pet Resort Villa Borghese', 'Via Veneto 88', 'Roma', 10, 40.0, 'gestore2@petcare.it'),

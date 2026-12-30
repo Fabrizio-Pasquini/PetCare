@@ -9,7 +9,8 @@ import java.util.List;
  */
 public interface NotificaDAO {
 
-    void salva(Notifica notifica) throws DAOException;
+    // Salva una nuova notifica e restituisce l'ID univoco generato dalla persistenza
+    int salva(Notifica notifica) throws DAOException;
 
     // Restituisce le notifiche destinate all'utente loggato
     List<Notifica> trovaPerDestinatario(String destinatarioEmail) throws DAOException;

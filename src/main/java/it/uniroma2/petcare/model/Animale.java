@@ -123,6 +123,7 @@ public class Animale {
             return new Animale(this);
         }
 
+        // Validazione interna per campi di testo obbligatori, lancia IllegalArgumentException se non validi
         private static void validaTestoObbligatorio(String valore, String messaggio) {
             if (valore == null || valore.trim().isEmpty()) {
                 throw new IllegalArgumentException(messaggio);
